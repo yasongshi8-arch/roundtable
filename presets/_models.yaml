@@ -1,0 +1,64 @@
+# Centralized 6-seat model & provider registry shared by all presets.
+# Update model IDs or provider fallbacks here without touching council.py.
+seats:
+  claude:
+    backend: claude_cli
+    fast_model: sonnet
+    full_model: opus
+    in_fast: true
+    in_full: true
+
+  deepseek:
+    backend: dsh
+    provider: deepseek-official
+    fallback_providers:
+      - deepseek
+    fast_model: deepseek-flash
+    full_model: deepseek-flash
+    in_fast: true
+    in_full: true
+
+  minimax:
+    backend: dsh
+    provider: minimax-cn
+    fallback_providers:
+      - minimax
+    fast_model: MiniMax-M3.1-Flash
+    full_model: MiniMax-M4
+    in_fast: true
+    in_full: true
+
+  xiaomi:
+    backend: dsh
+    provider: xiaomi
+    fallback_providers:
+      - xiaomi-token-plan-cn
+      - xiaomi-token-plan-sgp
+      - xiaomi-token-plan-ams
+    fast_model: mimo-v2.6-flash
+    full_model: mimo-v2.6-pro
+    in_fast: true
+    in_full: true
+
+  kimi:
+    backend: dsh
+    provider: moonshotai
+    fallback_providers:
+      - moonshotai-cn
+      - kimi-coding
+    fast_model: kimi-k3.1-pro
+    full_model: kimi-k3.1-pro
+    in_fast: false
+    in_full: true
+
+  qwen:
+    backend: dsh
+    provider: qwen
+    fallback_providers:
+      - qwen-token-plan-cn
+      - qwen-token-plan
+      - qwen-token-plan-individual
+    fast_model: qwen4-35b-a3b
+    full_model: qwen4-max
+    in_fast: false
+    in_full: true

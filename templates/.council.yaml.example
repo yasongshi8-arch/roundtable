@@ -1,0 +1,12 @@
+# 复制到任意项目根目录并重命名为 .council.yaml（无需修改全局代码）
+preset: miniprogram        # miniprogram | code | product | content
+tier: fast                 # 默认档位：fast（4席）| full（6席）
+round2: auto               # auto（仅分歧触发交叉反驳）| off | force
+context:                   # 自动拼入每席 Prompt 头部（2-4 条项目硬背景/禁忌）
+  - "微信小程序原生 + 微信云开发，个人主体，严禁触发虚拟支付与违规类目"
+  - "主包剩余预算 < 300KB，禁止新增重型依赖"
+seats:                     # 可选：只写需微调的席位，其余自动继承 preset
+  qwen:
+    enabled: false
+  deepseek:
+    focus: "重点查订单回调幂等、优惠券并发超发与云函数 3s 超时"
