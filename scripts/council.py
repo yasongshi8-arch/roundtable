@@ -3,7 +3,7 @@
 Global Multi-Model Council Engine (council.py)
 
 Frozen 3-layer architecture:
-  Layer 1 (this script + dsh_acp_client.py): orchestration, context packing, ACP/headless/Claude execution, Round 2 arbitration.
+  Layer 1 (this script + dsh_acp_client.py): orchestration, context packing, DSH ACP/headless execution, Round 2 arbitration.
   Layer 2 (presets/*.yaml): pluggable domain presets + `_models.yaml` seat mapping.
   Layer 3 (.council.yaml in project root): lightweight project context & per-seat overrides.
 """
@@ -36,7 +36,6 @@ from dsh_acp_client import (  # noqa: E402
     discover_non_secret_dsh_routes,
 )
 
-CLAUDE_BIN = shutil.which("claude") or "/opt/homebrew/bin/claude"
 SEAT_ORDER = ["claude", "deepseek", "minimax", "xiaomi", "kimi", "qwen"]
 VERDICT_RE = re.compile(r"\[?\s*VERDICT\s*[:：]\s*(PASS|WARN|BLOCK)\s*\]?", re.I)
 
@@ -166,12 +165,16 @@ def resolve_council_config(
         role_prompt = (u_cfg.get("role_prompt") or p_cfg.get("role_prompt") or "").strip()
         focus = (u_cfg.get("focus") or p_cfg.get("focus") or "").strip()
 
+        backend = m_cfg.get("backend", "dsh")
+        if backend == "claude_cli":
+            raise ValueError("backend `claude_cli` has been removed; use `backend: dsh` with `provider: anthropic`")
+
         roster.append(
             {
                 "key": key,
                 "seat": f"{key}_{title}",
                 "title": title,
-                "backend": m_cfg.get("backend", "dsh"),
+                "backend": backend,
                 "provider": provider,
                 "fallback_providers": fallbacks,
                 "model": model,
@@ -308,46 +311,6 @@ def has_disagreement(results: list[dict[str, Any]]) -> bool:
     if "BLOCK" in uniq and ("PASS" in uniq or "WARN" in uniq):
         return True
     return False
-
-
-def run_claude_cli(seat: dict[str, Any], prompt: str, timeout_s: int = 120) -> dict[str, Any]:
-    t0 = time.monotonic()
-    clean_env = {
-        k: v for k, v in os.environ.items()
-        if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
-    }
-    cmd = [
-        CLAUDE_BIN, "-p",
-        "--model", seat["model"],
-        "--tools", "",
-        "--",
-        prompt,
-    ]
-    try:
-        res = subprocess.run(cmd, capture_output=True, text=True, env=clean_env, timeout=timeout_s)
-        if res.returncode != 0:
-            res = subprocess.run(
-                [CLAUDE_BIN, "-p", "--model", seat["model"], "--", prompt],
-                capture_output=True,
-                text=True,
-                env=clean_env,
-                timeout=timeout_s,
-            )
-        out = res.stdout.strip() or (res.stderr or "").strip()
-        ok = res.returncode == 0 and bool(res.stdout.strip())
-    except Exception as exc:
-        out = f"[调用失败] {exc}"
-        ok = False
-    return {
-        "key": seat["key"],
-        "seat": seat["seat"],
-        "model": f"claude-cli/{seat['model']}",
-        "transport": "claude_cli",
-        "ok": ok,
-        "output": out,
-        "verdict": parse_verdict(out) if ok else "ERROR",
-        "elapsed_s": round(time.monotonic() - t0, 1),
-    }
 
 
 def run_dsh_headless_seat(
@@ -595,8 +558,7 @@ def main() -> int:
 
     acp_client: Optional[DshAcpClient] = None
     acp_sessions: dict[str, str] = {}
-    dsh_seats = [s for s in roster if s["backend"] != "claude_cli"]
-    use_acp = bool(dsh_seats) and args.transport in ("auto", "acp")
+    use_acp = bool(roster) and args.transport in ("auto", "acp")
 
     if use_acp:
         try:
@@ -614,9 +576,7 @@ def main() -> int:
             futs = {}
             for s in roster:
                 p = prompts_r1[s["key"]]
-                if s["backend"] == "claude_cli":
-                    futs[pool.submit(run_claude_cli, s, p, args.timeout)] = s["key"]
-                elif acp_client is not None:
+                if acp_client is not None:
                     futs[
                         pool.submit(
                             _run_dsh_acp_seat,
@@ -654,9 +614,7 @@ def main() -> int:
                 futs2 = {}
                 for s in active_r2:
                     p2 = build_round2_prompt(s, r1_summary, r1_by_key[s["key"]]["output"])
-                    if s["backend"] == "claude_cli":
-                        futs2[pool.submit(run_claude_cli, s, p2, args.timeout)] = s["key"]
-                    elif acp_client is not None and s["key"] in acp_sessions:
+                    if acp_client is not None and s["key"] in acp_sessions:
                         sid = acp_sessions[s["key"]]
 
                         def _acp_r2(seat_obj: dict[str, Any], sess_id: str, prompt2: str) -> dict[str, Any]:

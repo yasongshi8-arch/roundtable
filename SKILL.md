@@ -1,14 +1,14 @@
 ---
 name: model-council
 description: >-
-  Global 6-seat read-only multi-model critique council (Claude OAuth CLI + DeepSeek Harness ACP/headless).
+  Global 6-seat read-only multi-model critique council (DeepSeek Harness ACP/headless across Anthropic, DeepSeek, MiniMax, Xiaomi, Moonshot, Qwen).
   Use for WeChat Mini Program diffs, code/architecture RFCs, hard bug triage, indie product/UE/MVP pruning,
   or content script audits across any workspace, optionally customized by a project `.council.yaml`.
 ---
 
 # Global Model Council (`model-council`)
 
-跨项目通用的 6 席只读多模型圆桌审计引擎（零重复充值，复用本地 Claude OAuth 订阅与 DeepSeek Harness 已配 5 家 Provider）。
+跨项目通用的 6 席只读多模型圆桌审计引擎（全部 6 席统一走 DeepSeek Harness 已配 Provider，单进程 `acp` 并发 + `headless` 自动降级，无需 `claude` CLI）。
 
 ## 铁律（Read-Only Critique）
 
@@ -51,7 +51,7 @@ python3 ~/.gemini/config/skills/model-council/scripts/council.py --diff --dry-ru
 
 ### 关键参数速查
 - `--preset`: `miniprogram` | `code` | `product` | `content`
-- `--tier`: `fast`（4 席：`claude sonnet` + `deepseek` + `minimax` + `xiaomi`）| `full`（全 6 席，加 `kimi` + `qwen`）
+- `--tier`: `fast`（4 席：`anthropic/claude-opus-5-5` + `deepseek-flash` + `MiniMax-M3.1-Flash` + `mimo-v2.6-flash`）| `full`（全 6 席，加 `kimi-k3.1-pro` + `qwen4-max`）
 - `--transport`: `auto`（默认，优先单进程 `dsh --profile acp` 并发，单席不可用时自动降级 `headless`）| `acp` | `headless`
 - `--round2`: `auto`（默认，仅 Round 1 出现 `BLOCK` 与 `PASS/WARN` 分歧时触发交叉反驳）| `off` | `force`
 

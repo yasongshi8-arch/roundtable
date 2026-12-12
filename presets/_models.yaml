@@ -2,9 +2,11 @@
 # Update model IDs or provider fallbacks here without touching council.py.
 seats:
   claude:
-    backend: claude_cli
-    fast_model: sonnet
-    full_model: opus
+    backend: dsh
+    provider: anthropic
+    fallback_providers: []
+    fast_model: claude-opus-5-5
+    full_model: claude-opus-5-5
     in_fast: true
     in_full: true
 
