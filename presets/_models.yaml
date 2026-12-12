@@ -48,9 +48,9 @@ seats:
     fallback_providers:
       - moonshotai-cn
       - kimi-coding
-    fast_model: kimi-k3.1-pro
+    fast_model: kimi-k3.1-pro-highspeed
     full_model: kimi-k3.1-pro
-    in_fast: false
+    in_fast: true
     in_full: true
 
   qwen:

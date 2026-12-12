@@ -1,6 +1,6 @@
 # 复制到任意项目根目录并重命名为 .council.yaml（无需修改全局代码）
 preset: miniprogram        # miniprogram | code | product | content
-tier: fast                 # 默认档位：fast（4席）| full（6席）
+tier: fast                 # 默认档位：fast（5席）| full（6席）
 round2: auto               # auto（仅分歧触发交叉反驳）| off | force
 context:                   # 自动拼入每席 Prompt 头部（2-4 条项目硬背景/禁忌）
   - "微信小程序原生 + 微信云开发，个人主体，严禁触发虚拟支付与违规类目"
